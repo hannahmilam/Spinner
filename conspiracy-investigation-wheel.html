@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#171a19">
+<title>The Conspiracy Investigation — Spin Wheel</title>
+<style>
+:root{--bg:#171a19;--panel:#222522;--line:#655b46;--paper:#d9c69b;--ink:#29251d;--cream:#e8ddc5;--gold:#d7a85d;--red:#a7372e;--muted:#b6aa90}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#30332c 0,#171a19 58%);color:var(--cream);font-family:Georgia,serif;min-height:100vh;padding:24px 16px 48px}
+main{max-width:1040px;margin:auto}
+header{text-align:center;padding:10px 0 22px}
+.stamp{display:inline-block;border:2px solid #b74c3e;color:#db6957;padding:5px 11px;transform:rotate(-2deg);font:bold 11px Arial;letter-spacing:2px}
+.eyebrow{font:800 10px Arial;letter-spacing:3px;color:var(--gold)}
+h1{font-size:clamp(27px,5vw,46px);line-height:1.02;margin:15px 0 8px;color:var(--cream);letter-spacing:.5px}
+.subtitle{font:11px Arial;letter-spacing:2px;color:var(--muted)}
+.layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(290px,.8fr);gap:16px;align-items:start}
+.panel{background:rgba(34,37,34,.96);border:1px solid var(--line);border-radius:10px;padding:16px;box-shadow:0 12px 35px #0003}
+.wheel-panel{text-align:center}
+.panel-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.panel-title{font:bold 13px Arial;letter-spacing:1.2px;color:#e0bd79}
+.canvas-wrap{position:relative;max-width:570px;margin:0 auto}
+canvas{display:block;width:100%;height:auto}
+.pointer{position:absolute;z-index:2;top:-3px;left:50%;transform:translateX(-50%);font-size:34px;color:#f1d49b;text-shadow:0 2px 5px #000}
+.result-label{font:800 10px Arial;letter-spacing:3px;color:var(--gold);margin-top:4px}
+#winner{font-size:clamp(27px,5vw,43px);font-weight:bold;color:#e1b76d;min-height:52px;overflow-wrap:anywhere;margin:6px 0}
+#message{font:12px Arial;color:var(--muted);min-height:18px}
+button{cursor:pointer}
+button:disabled{opacity:.42;cursor:not-allowed}
+.spin{background:var(--red);color:#fff3db;border:2px solid #d27a56;border-radius:5px;padding:15px 25px;font:900 17px Arial;letter-spacing:2px;box-shadow:0 4px 0 #57221c;margin-top:16px}
+.spin:active{transform:translateY(3px);box-shadow:none}
+#remaining{font:11px Arial;color:var(--muted);margin-top:15px}
+.right-col{display:flex;flex-direction:column;gap:16px}
+.count{font:800 10px Arial;letter-spacing:1px;color:var(--gold);text-align:right}
+.helper{font:12px Arial;color:var(--muted);line-height:1.5;margin:5px 0 12px}
+.people{max-height:440px;overflow:auto}
+.person{display:flex;align-items:center;gap:9px;padding:10px 3px;border-bottom:1px dashed #625b49;font:14px Arial}
+.person:last-child{border-bottom:0}
+.person input{accent-color:#c44a3d;width:17px;height:17px;flex:none}
+.person.done .person-name{text-decoration:line-through;opacity:.43}
+.person-name{flex:1;overflow-wrap:anywhere}
+.status{font:10px Arial;color:var(--muted)}
+.remove{margin-left:5px;color:#e18b74;border:1px solid #765044;background:transparent;border-radius:4px;padding:5px 7px;font:11px Arial}
+.add-row{display:flex;gap:8px}
+input[type=text]{min-width:0;flex:1;background:#151816;border:1px solid #827455;border-radius:5px;padding:11px;color:#f1e5c8;font:14px Arial}
+.btn{border:1px solid #84775b;border-radius:5px;padding:9px 11px;font:700 12px Arial;color:var(--cream);background:#30332d}
+.btn.primary{background:var(--red);border-color:#d27a56}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.notice{font:11px Arial;color:var(--muted);margin-top:9px;min-height:15px}
+.paper{margin-top:16px;background:var(--paper);color:var(--ink);border:3px double #8c7750;padding:13px;text-align:center}
+.paper strong{font:bold 12px Arial;letter-spacing:2px}
+.paper p{font-size:13px;margin:7px 0}
+footer{text-align:center;font:10px Arial;letter-spacing:2px;color:#8e826d;margin-top:18px}
+.empty{font:12px Arial;color:var(--muted);text-align:center;padding:15px}
+@media(max-width:760px){body{padding:14px 10px 30px}.layout{grid-template-columns:1fr}.right-col{display:grid;grid-template-columns:1fr}.panel{padding:13px}.people{max-height:330px}}
+@media(min-width:761px){.right-col .panel:first-child{order:0}}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div class="stamp">TOP SECRET • CLASSIFIED</div>
+ <div class="eyebrow" style="margin-top:16px">EYES ONLY • UNAUTHORIZED ACCESS PROHIBITED</div>
+ <h1>THE CONSPIRACY<br>INVESTIGATION</h1>
+ <div class="subtitle">THE TRUTH IS OUT THERE. WHO'S UP NEXT?</div>
+</header>
+
+<div class="layout">
+ <section class="panel wheel-panel">
+  <div class="panel-heading"><div class="panel-title">EXHIBIT A — RANDOM SUBJECT SELECTOR</div><span class="stamp">LIVE</span></div>
+  <div class="canvas-wrap">
+   <div class="pointer">▼</div>
+   <canvas id="wheel" width="700" height="700" aria-label="Wheel showing all friends"></canvas>
+  </div>
+  <div class="result-label">THE INVESTIGATION HAS SELECTED</div>
+  <div id="winner" aria-live="polite">WHO WILL IT BE?</div>
+  <div id="message">The evidence is waiting to be uncovered.</div>
+  <button id="spin" class="spin">⚡ SPIN THE WHEEL ⚡</button>
+  <div id="remaining">0 eligible suspects remaining</div>
+ </section>
+
+ <div class="right-col">
+  <section class="panel">
+   <div class="panel-heading">
+    <div class="panel-title">THE SUSPECT LIST</div>
+    <div id="counter" class="count">0 / 0 CLEARED</div>
+   </div>
+   <p class="helper">Check off each person after their turn. Their name stays on the wheel, but they cannot be selected again.</p>
+   <div id="people" class="people"></div>
+   <div class="actions">
+    <button id="reset" class="btn">↻ RESET ROUND</button>
+    <button id="uncheck" class="btn">CLEAR ALL CHECKS</button>
+   </div>
+  </section>
+
+  <section class="panel">
+   <div class="panel-title">✚ UPDATE THE INVESTIGATION</div>
+   <p class="helper">Add friends as they arrive, or remove anyone who can't make it.</p>
+   <div class="add-row">
+    <input id="newName" type="text" maxlength="28" placeholder="Enter friend's name..." aria-label="Friend's name">
+    <button id="add" class="btn primary">+ ADD</button>
+   </div>
+   <div id="notice" class="notice" aria-live="polite">New suspects are automatically added to the wheel.</div>
+  </section>
+ </div>
+</div>
+
+<div class="paper">
+ <strong>⚠ GOVERNMENT WARNING ⚠</strong>
+ <p>The truth is not a coincidence. No suspect may escape the investigation.</p>
+ <strong>PROPERTY OF THE DEPARTMENT OF UNEXPLAINED EVENTS</strong>
+</div>
+<footer>THEY DON'T WANT YOU TO KNOW WHO'S NEXT.</footer>
+</main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const palette=['#a83c32','#c08c43','#354c4a','#786344','#65465a','#496a59','#b65e42','#3d4c65','#9a8060','#566f79','#794b3c','#77704b'];
+const storageKey='conspiracy-investigation-wheel-v1';
+let people=['Friend 1','Friend 2','Friend 3','Friend 4','Friend 5','Friend 6','Friend 7','Friend 8'];
+let completed=[],rotation=0,busy=false;
+try{const saved=JSON.parse(localStorage.getItem(storageKey));if(saved&&Array.isArray(saved.people)){people=saved.people;completed=Array.isArray(saved.completed)?saved.completed.filter(n=>people.includes(n)):[];}}catch(e){}
+const canvas=$('wheel'),ctx=canvas.getContext('2d'),TAU=Math.PI*2;
+function eligible(){return people.filter(n=>!completed.includes(n))}
+function persist(){try{localStorage.setItem(storageKey,JSON.stringify({people,completed}))}catch(e){}}
+function draw(){
+ const n=people.length,c=350,r=326;ctx.clearRect(0,0,700,700);
+ if(!n){ctx.beginPath();ctx.arc(c,c,r,0,TAU);ctx.fillStyle='#35342d';ctx.fill();ctx.fillStyle='#e3c78c';ctx.font='bold 28px Georgia';ctx.textAlign='center';ctx.fillText('ADD YOUR SUSPECTS',c,c);return}
+ const step=TAU/n;
+ people.forEach((name,i)=>{
+  const a=-Math.PI/2+rotation+i*step,done=completed.includes(name);
+  ctx.beginPath();ctx.moveTo(c,c);ctx.arc(c,c,r,a,a+step);ctx.closePath();
+  ctx.fillStyle=palette[i%palette.length];ctx.fill();ctx.strokeStyle='#d7c49a';ctx.lineWidth=3;ctx.stroke();
+  ctx.save();ctx.translate(c,c);ctx.rotate(a+step/2);ctx.textAlign='right';ctx.textBaseline='middle';
+  const size=Math.min(23,Math.max(12,215/Math.max(name.length,8)));
+  ctx.font='bold '+size+'px Arial';ctx.fillStyle=done?'#b8a58c':'#fff0d4';ctx.globalAlpha=done?.58:1;ctx.shadowColor='#211a17';ctx.shadowBlur=3;
+  const shown=name.length>21?name.slice(0,19)+'…':name;ctx.fillText(shown,r-25,0);
+  if(done){ctx.strokeStyle='#f0d2aa';ctx.lineWidth=3;const width=Math.min(r-30,shown.length*size*.52);ctx.beginPath();ctx.moveTo(r-25-width,0);ctx.lineTo(r-25,0);ctx.stroke()}
+  ctx.restore();
+ });
+ ctx.beginPath();ctx.arc(c,c,55,0,TAU);ctx.fillStyle='#d9c69b';ctx.fill();ctx.strokeStyle='#493b2d';ctx.lineWidth=6;ctx.stroke();
+ ctx.fillStyle='#30271e';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 16px Georgia';ctx.fillText('CLASSIFIED',c,c);
+}
+function render(){
+ $('people').innerHTML='';
+ people.forEach(name=>{
+  const done=completed.includes(name),row=document.createElement('div');row.className='person'+(done?' done':'');
+  const cb=document.createElement('input');cb.type='checkbox';cb.checked=done;cb.disabled=busy;cb.setAttribute('aria-label','Mark '+name+' as completed');
+  cb.addEventListener('change',()=>{if(cb.checked){if(!completed.includes(name))completed.push(name)}else completed=completed.filter(n=>n!==name);persist();render()});
+  const label=document.createElement('span');label.className='person-name';label.textContent=name;
+  const status=document.createElement('span');status.className='status';status.textContent=done?'CLEARED':'ACTIVE';
+  const remove=document.createElement('button');remove.className='remove';remove.textContent='✕ REMOVE';remove.disabled=busy;remove.setAttribute('aria-label','Remove '+name);
+  remove.addEventListener('click',()=>{people=people.filter(n=>n!==name);completed=completed.filter(n=>n!==name);persist();$('notice').textContent=name+' removed from the investigation.';render();});
+  row.append(cb,label,status,remove);$('people').append(row);
+ });
+ $('counter').textContent=completed.length+' / '+people.length+' CLEARED';
+ $('remaining').textContent=eligible().length+' eligible suspect'+(eligible().length===1?'':'s')+' remaining';
+ $('spin').disabled=busy||eligible().length===0;
+ $('spin').textContent=eligible().length?'⚡ SPIN THE WHEEL ⚡':'INVESTIGATION COMPLETE';
+ $('reset').disabled=busy;$('uncheck').disabled=busy;
+ draw();
+}
+function spin(){
+ const pool=eligible();if(busy||!pool.length)return;
+ busy=true;render();
+ const chosen=pool[Math.floor(Math.random()*pool.length)],index=people.indexOf(chosen),step=TAU/people.length;
+ const target=-Math.PI/2-(index+.5)*step;
+ const delta=((target-rotation)%TAU+TAU)%TAU+TAU*(6+Math.floor(Math.random()*3));
+ const start=rotation,begin=performance.now(),duration=5600;
+ function frame(now){
+  const t=Math.min(1,(now-begin)/duration),ease=1-Math.pow(1-t,5);
+  rotation=start+delta*ease;draw();
+  if(t<1){requestAnimationFrame(frame);return}
+  rotation=((rotation%TAU)+TAU)%TAU;busy=false;
+  if(!completed.includes(chosen))completed.push(chosen);
+  $('winner').textContent=chosen.toUpperCase()+'!';
+  $('message').textContent='SUBJECT IDENTIFIED. THE FLOOR IS YOURS.';
+  persist();render();
+  $('winner').animate([{transform:'scale(.65)',opacity:.3},{transform:'scale(1.1)',opacity:1},{transform:'scale(1)',opacity:1}],{duration:500});
+ }
+ requestAnimationFrame(frame);
+}
+function add(){
+ const name=$('newName').value.trim();
+ if(!name){$('notice').textContent='Enter a name first.';return}
+ if(people.some(n=>n.toLowerCase()===name.toLowerCase())){$('notice').textContent='That suspect is already on the list.';return}
+ people.push(name);persist();$('newName').value='';$('notice').textContent=name+' added to the investigation.';render();$('newName').focus();
+}
+$('spin').addEventListener('click',spin);
+$('add').addEventListener('click',add);
+$('newName').addEventListener('keydown',e=>{if(e.key==='Enter')add()});
+$('reset').addEventListener('click',()=>{if(busy)return;completed=[];$('winner').textContent='WHO WILL IT BE?';$('message').textContent='All suspects have been reinstated.';persist();render()});
+$('uncheck').addEventListener('click',()=>{if(busy)return;completed=[];$('winner').textContent='WHO WILL IT BE?';$('message').textContent='All checks cleared. Everyone is eligible again.';persist();render()});
+render();
+})();
+</script>
+</body>
+</html>
